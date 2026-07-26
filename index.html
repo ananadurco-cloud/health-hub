@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Health OS">
+<title>Health OS — Ana</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #F7F4EE;
+  --cream-dark: #EDE9E0;
+  --cream-deeper: #E2DDD3;
+  --ink: #1A1814;
+  --ink-soft: #4A4640;
+  --ink-muted: #9A9590;
+  --gold: #C4A882;
+  --gold-light: #F0E8D8;
+  --green: #2D6A4F;
+  --green-light: #D8EDE5;
+  --amber: #B5601A;
+  --amber-light: #F5E8D5;
+  --red: #8B2E2E;
+  --red-light: #F5E0E0;
+  --border: rgba(26,24,20,0.10);
+  --shadow: 0 2px 20px rgba(26,24,20,0.07);
+  --radius: 16px;
+  --safe-top: env(safe-area-inset-top, 20px);
+  --safe-bottom: env(safe-area-inset-bottom, 20px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+.header {
+  background: var(--cream);
+  padding: calc(var(--safe-top) + 12px) 20px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.header-title span { font-style: italic; color: var(--gold); }
+.header-date {
+  font-size: 11px;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.settings-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--cream-dark);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+
+/* TABS */
+.tabs {
+  display: flex;
+  background: var(--cream);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  gap: 0;
+  overflow-x: auto;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.tab-btn.active {
+  color: var(--ink);
+  border-bottom-color: var(--gold);
+}
+
+/* CONTENT */
+.content {
+  padding: 20px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: calc(var(--safe-bottom) + 80px);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* RECOVERY STATUS HERO */
+.recovery-hero {
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.recovery-hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  opacity: 0.15;
+}
+.recovery-hero.green { background: var(--green-light); }
+.recovery-hero.green::before { background: var(--green); }
+.recovery-hero.amber { background: var(--amber-light); }
+.recovery-hero.amber::before { background: var(--amber); }
+.recovery-hero.red { background: var(--red-light); }
+.recovery-hero.red::before { background: var(--red); }
+
+.recovery-status-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  opacity: 0.7;
+}
+.recovery-hero.green .recovery-status-label { color: var(--green); }
+.recovery-hero.amber .recovery-status-label { color: var(--amber); }
+.recovery-hero.red .recovery-status-label { color: var(--red); }
+
+.recovery-verdict {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+.recovery-hero.green .recovery-verdict { color: var(--green); }
+.recovery-hero.amber .recovery-verdict { color: var(--amber); }
+.recovery-hero.red .recovery-verdict { color: var(--red); }
+
+.recovery-sub {
+  font-size: 13px;
+  opacity: 0.75;
+  line-height: 1.5;
+}
+.recovery-hero.green .recovery-sub { color: var(--green); }
+.recovery-hero.amber .recovery-sub { color: var(--amber); }
+.recovery-hero.red .recovery-sub { color: var(--red); }
+
+/* METRIC CARDS */
+.metric-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.metric-card {
+  background: white;
+  border-radius: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+}
+.metric-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+.metric-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.metric-unit { font-size: 13px; color: var(--ink-muted); }
+.metric-trend {
+  font-size: 11px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.trend-up { color: var(--green); }
+.trend-down { color: var(--red); }
+.trend-flat { color: var(--ink-muted); }
+
+/* PROGRESS RING */
+.ring-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0;
+}
+.ring-wrap {
+  position: relative;
+  width: 60px;
+  height: 60px;
+}
+.ring-svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--cream-dark); stroke-width: 4; }
+.ring-fill { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; }
+.ring-label {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* SECTION TITLE */
+.section-title {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+  margin-top: 20px;
+}
+
+/* TODAY PLAN CARDS */
+.plan-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+}
+.plan-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.plan-card-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plan-card-icon {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: var(--gold-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.phase-badge {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.04em;
+}
+.badge-ovulation { background: var(--amber-light); color: var(--amber); }
+.badge-follicular { background: #EDE8F5; color: #5B3D8A; }
+.badge-luteal { background: var(--red-light); color: var(--red); }
+.badge-menstrual { background: var(--green-light); color: var(--green); }
+
+.plan-row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 6px;
+  margin-bottom: 6px;
+  align-items: start;
+}
+.plan-row:last-child { margin-bottom: 0; }
+.plan-time { font-size: 11px; color: var(--ink-muted); padding-top: 1px; }
+.plan-detail { font-size: 13px; color: var(--ink-soft); line-height: 1.4; }
+.plan-detail strong { color: var(--ink); font-weight: 500; }
+
+/* MACRO STRIP */
+.macro-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.macro-item { text-align: center; }
+.macro-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.macro-lbl { font-size: 10px; color: var(--ink-muted); letter-spacing: 0.04em; }
+
+/* PROTEIN BAR */
+.protein-bar-wrap { margin-top: 10px; }
+.protein-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-bottom: 5px;
+}
+.protein-bar-bg {
+  background: var(--cream-dark);
+  border-radius: 4px;
+  height: 6px;
+}
+.protein-bar-fill {
+  height: 6px;
+  border-radius: 4px;
+  background: var(--green);
+  transition: width 0.6s ease;
+}
+
+/* FLAG CARD */
+.flag-card {
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.flag-card.green { background: var(--green-light); }
+.flag-card.amber { background: var(--amber-light); }
+.flag-card.red { background: var(--red-light); }
+.flag-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.flag-text { font-size: 13px; line-height: 1.5; }
+.flag-card.green .flag-text { color: var(--green); }
+.flag-card.amber .flag-text { color: var(--amber); }
+.flag-card.red .flag-text { color: var(--red); }
+
+/* WEEK VIEW */
+.week-bar-chart { margin-bottom: 16px; }
+.week-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  align-items: end;
+  height: 80px;
+  margin-bottom: 6px;
+}
+.bar-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.bar-day { font-size: 9px; color: var(--ink-muted); letter-spacing: 0.04em; }
+.bar-fill {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  transition: height 0.4s ease;
+  min-height: 3px;
+}
+.bar-fill.active { background: var(--gold); }
+.bar-fill.rest { background: var(--cream-deeper); }
+.bar-fill.today { background: var(--ink); }
+
+.week-stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.week-stat {
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.week-stat-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.week-stat-lbl { font-size: 10px; color: var(--ink-muted); margin-top: 2px; letter-spacing: 0.04em; }
+
+/* MONTH TREND */
+.trend-chart {
+  background: white;
+  border-radius: var(--radius);
+  padding: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.trend-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.trend-line-wrap {
+  position: relative;
+  height: 80px;
+}
+.trend-svg { width: 100%; height: 100%; }
+
+/* BODY METRICS */
+.body-metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.body-metric {
+  background: white;
+  border-radius: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.body-metric-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: var(--gold-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.body-metric-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1;
+}
+.body-metric-lbl { font-size: 10px; color: var(--ink-muted); margin-top: 2px; }
+
+/* SETTINGS MODAL */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26,24,20,0.5);
+  z-index: 200;
+  display: none;
+  align-items: flex-end;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--cream);
+  border-radius: 20px 20px 0 0;
+  padding: 24px 20px calc(var(--safe-bottom) + 24px);
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.modal-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.modal-sub { font-size: 13px; color: var(--ink-muted); margin-bottom: 20px; }
+.input-group { margin-bottom: 14px; }
+.input-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+  display: block;
+}
+.input-field {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+}
+.input-field:focus { border-color: var(--gold); }
+.input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.btn-secondary {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.section-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 16px 0;
+}
+
+/* LOADING */
+.loading-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+.loading-dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  margin: 0 2px;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.loading-dot:nth-child(2) { animation-delay: 0.2s; }
+.loading-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse { 0%,80%,100%{opacity:0.3} 40%{opacity:1} }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  background: white;
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 8px 0 calc(var(--safe-bottom) + 8px);
+  z-index: 100;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+}
+.nav-icon { font-size: 20px; }
+.nav-label {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.nav-item.active .nav-label { color: var(--ink); }
+.nav-item.active .nav-icon { filter: saturate(1.5); }
+
+/* CYCLE STRIP */
+.cycle-strip {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.cycle-seg {
+  height: 6px;
+  border-radius: 2px;
+  flex: 1;
+}
+.cycle-label-row {
+  display: grid;
+  grid-template-columns: 7fr 7fr 5fr 9fr;
+  margin-bottom: 16px;
+}
+.cycle-lbl { font-size: 9px; color: var(--ink-muted); letter-spacing: 0.04em; }
+
+.error-state {
+  background: var(--amber-light);
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 13px;
+  color: var(--amber);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div>
+    <div class="header-title">Health <span>OS</span></div>
+    <div class="header-date" id="header-date">Loading...</div>
+  </div>
+  <button class="settings-btn" onclick="openSettings()">⚙️</button>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="showTab('today',this)">Today</button>
+  <button class="tab-btn" onclick="showTab('food',this)">Food</button>
+  <button class="tab-btn" onclick="showTab('week',this)">Week</button>
+  <button class="tab-btn" onclick="showTab('hevy',this)">Training</button>
+  <button class="tab-btn" onclick="showTab('metrics',this)">Metrics</button>
+</nav>
+
+<div class="content">
+
+  <!-- TODAY TAB -->
+  <div id="tab-today" class="tab-panel active">
+    <div id="today-content">
+      <div class="loading-state">
+        <div style="margin-bottom:12px;">Reading your Oura data</div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEK TAB -->
+  <div id="tab-week" class="tab-panel">
+    <div id="week-content">
+      <div class="loading-state">
+        <div style="margin-bottom:12px;">Loading week overview</div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONTH TAB -->
+  <div id="tab-month" class="tab-panel">
+    <div id="month-content">
+      <div class="loading-state">
+        <div style="margin-bottom:12px;">Loading monthly trends</div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEVY TAB -->
+  <div id="tab-hevy" class="tab-panel">
+    <div id="hevy-content">
+      <p class="section-title">Upload Hevy CSV</p>
+      <div style="background:white; border:1px solid var(--border); border-radius:var(--radius); padding:20px; text-align:center; margin-bottom:16px;">
+        <div style="font-size:32px; margin-bottom:10px;">📂</div>
+        <div style="font-family:'Cormorant Garamond',serif; font-size:20px; color:var(--ink); margin-bottom:6px;">Upload your Hevy export</div>
+        <div style="font-size:13px; color:var(--ink-muted); margin-bottom:16px; line-height:1.5;">Hevy app → Profile → Settings → Export workout data → upload here</div>
+        <input type="file" id="hevy-file-input" accept=".csv" style="display:none;" onchange="handleHevyUpload(event)">
+        <button class="btn-primary" style="max-width:200px; margin:0 auto;" onclick="document.getElementById('hevy-file-input').click()">Choose CSV file</button>
+      </div>
+      <div id="hevy-results"></div>
+    </div>
+  </div>
+
+  <!-- FOOD TAB -->
+  <div id="tab-food" class="tab-panel">
+    <div id="food-content"></div>
+  </div>
+
+  <!-- HEVY TAB -->
+  <div id="tab-hevy" class="tab-panel">
+    <div id="hevy-content">
+      <div style="text-align:center; padding:32px 20px;">
+        <div style="font-size:40px; margin-bottom:12px;">🏋️</div>
+        <div style="font-family:'Cormorant Garamond',serif; font-size:24px; color:var(--ink); margin-bottom:8px;">Upload your Hevy data</div>
+        <div style="font-size:13px; color:var(--ink-muted); line-height:1.6; margin-bottom:24px;">Export your workouts from Hevy → Profile → Settings → Export. Upload the CSV here each Sunday.</div>
+        <label style="display:inline-block; padding:14px 28px; background:var(--ink); color:var(--cream); border-radius:10px; font-size:14px; font-weight:500; cursor:pointer;">
+          Choose CSV file
+          <input type="file" accept=".csv" id="hevy-file-input" style="display:none;" onchange="parseHevyCSV(this)">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- METRICS TAB -->
+  <div id="tab-metrics" class="tab-panel">
+    <div id="metrics-content">
+      <div class="loading-state">Loading your metrics</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showTab('today',null,'today-nav')">
+    <span class="nav-icon">🌅</span>
+    <span class="nav-label">Today</span>
+  </button>
+  <button class="nav-item" onclick="showTab('food',null,'food-nav')">
+    <span class="nav-icon">🥩</span>
+    <span class="nav-label">Food</span>
+  </button>
+  <button class="nav-item" onclick="showTab('hevy',null,'hevy-nav')">
+    <span class="nav-icon">🏋️</span>
+    <span class="nav-label">Training</span>
+  </button>
+  <button class="nav-item" onclick="showTab('metrics',null,'metrics-nav')">
+    <span class="nav-icon">⚖️</span>
+    <span class="nav-label">Metrics</span>
+  </button>
+</nav>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal">
+    <p class="modal-title">Settings</p>
+    <p class="modal-sub">Connect your Oura ring and update your body metrics.</p>
+
+    <p class="input-label">Oura Personal Access Token</p>
+    <input class="input-field" type="password" id="oura-token-input" placeholder="Paste your token here">
+    <div style="font-size:11px; color:var(--ink-muted); margin-top:4px; line-height:1.5;">Get from cloud.ouraring.com/personal-access-tokens</div>
+
+    <hr class="section-divider">
+    <p class="input-label">Body Metrics</p>
+    <div class="input-row">
+      <div class="input-group">
+        <label class="input-label">Weight (kg)</label>
+        <input class="input-field" type="number" id="input-weight" step="0.1" placeholder="59.5">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Body fat %</label>
+        <input class="input-field" type="number" id="input-bf" step="0.1" placeholder="24.5">
+      </div>
+    </div>
+    <div class="input-row">
+      <div class="input-group">
+        <label class="input-label">Waist (cm)</label>
+        <input class="input-field" type="number" id="input-waist" step="0.5" placeholder="66">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Hips (cm)</label>
+        <input class="input-field" type="number" id="input-hips" step="0.5" placeholder="104">
+      </div>
+    </div>
+    <div class="input-row">
+      <div class="input-group">
+        <label class="input-label">Thighs (cm)</label>
+        <input class="input-field" type="number" id="input-thighs" step="0.5" placeholder="57">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Cycle day</label>
+        <input class="input-field" type="number" id="input-cycle" min="1" max="35" placeholder="1">
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="saveSettings()">Save & Refresh</button>
+    <button class="btn-secondary" onclick="closeSettings()">Cancel</button>
+  </div>
+</div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────
+const STATE = {
+  token: localStorage.getItem('oura_token') || '',
+  metrics: JSON.parse(localStorage.getItem('body_metrics') || '{}'),
+  ouraData: null,
+  loading: false
+};
+
+// ─── CONSTANTS ────────────────────────────────────────────
+const RED_FLAGS = {
+  hrv_min: 35,
+  readiness_min: 60,
+  sleep_min: 70
+};
+
+// ─── HELPERS ──────────────────────────────────────────────
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function daysAgo(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toISOString().split('T')[0];
+}
+
+function formatDate(d) {
+  return new Date().toLocaleDateString('en-IE', { weekday:'long', day:'numeric', month:'long' });
+}
+
+function getCyclePhase(day) {
+  if (!day) return { name: 'Unknown', badge: '', key: 'unknown' };
+  day = parseInt(day);
+  if (day >= 1 && day <= 7) return { name: 'Menstrual', badge: 'badge-menstrual', key: 'menstrual', emoji: '🌑' };
+  if (day >= 8 && day <= 14) return { name: 'Follicular', badge: 'badge-follicular', key: 'follicular', emoji: '🌒' };
+  if (day >= 15 && day <= 19) return { name: 'Ovulation', badge: 'badge-ovulation', key: 'ovulation', emoji: '🌕' };
+  return { name: 'Luteal', badge: 'badge-luteal', key: 'luteal', emoji: '🌖' };
+}
+
+function getRecoveryStatus(hrv, readiness, sleep, rhr) {
+  const flags = [];
+  if (hrv && hrv < RED_FLAGS.hrv_min) flags.push('HRV low');
+  if (readiness && readiness < RED_FLAGS.readiness_min) flags.push('Readiness low');
+  if (sleep && sleep < RED_FLAGS.sleep_min) flags.push('Sleep poor');
+
+  if (flags.length === 0 && readiness >= 80) return { level: 'green', verdict: 'Push Hard', sub: 'Your body is recovered and ready. Make the most of today\'s session.', flags };
+  if (flags.length === 0) return { level: 'green', verdict: 'Train Well', sub: 'Recovery looks solid. Train at your planned intensity today.', flags };
+  if (flags.length === 1) return { level: 'amber', verdict: 'Proceed with Care', sub: `${flags[0]} — train at 70–80% of your usual intensity. Don't push for PRs today.`, flags };
+  return { level: 'red', verdict: 'Rest or Recover', sub: 'Multiple recovery flags active. Active recovery or rest is the right call today.', flags };
+}
+
+function getTrainingForDay(cycleKey) {
+  const dayOfWeek = new Date().getDay(); // 0=Sun
+  const schedule = {
+    0: 'Pull gym — back, biceps, rear delts',
+    1: 'Lower body gym — your heaviest session',
+    2: 'Abs A at home — 12 min',
+    3: 'Boxing — training day nutrition',
+    4: 'Abs B at home — 12 min',
+    5: 'Upper body gym — work from home day',
+    6: 'Tennis morning + Push gym afternoon'
+  };
+
+  const intensityMod = {
+    menstrual: ' · 60% effort only',
+    luteal: ' · 70% effort, maintain weights',
+    follicular: ' · push hard, add weight',
+    ovulation: ' · PEAK — chase PRs',
+    unknown: ''
+  };
+
+  return (schedule[dayOfWeek] || 'Rest day') + (intensityMod[cycleKey] || '');
+}
+
+function getNutritionTargets(cycleKey, isGymDay) {
+  const base = {
+    menstrual:   { cal_rest: 1000, cal_gym: 1100, carb_rest: 20, carb_gym: 40, protein: 115 },
+    follicular:  { cal_rest: 1050, cal_gym: 1200, carb_rest: 25, carb_gym: 60, protein: 125 },
+    ovulation:   { cal_rest: 1100, cal_gym: 1300, carb_rest: 30, carb_gym: 65, protein: 128 },
+    luteal:      { cal_rest: 1100, cal_gym: 1250, carb_rest: 20, carb_gym: 50, protein: 120 },
+    unknown:     { cal_rest: 1050, cal_gym: 1200, carb_rest: 25, carb_gym: 55, protein: 125 }
+  };
+  const t = base[cycleKey] || base.unknown;
+  return {
+    calories: isGymDay ? t.cal_gym : t.cal_rest,
+    carbs: isGymDay ? t.carb_gym : t.carb_rest,
+    protein: t.protein,
+    fat: 48
+  };
+}
+
+function isGymDay() {
+  const day = new Date().getDay();
+  return [1, 3, 5, 6, 0].includes(day); // Mon, Wed, Fri, Sat, Sun
+}
+
+// ─── OURA API ─────────────────────────────────────────────
+async function fetchOura(endpoint, params = {}) {
+  if (!STATE.token) return null;
+  const url = new URL(`https://api.ouraring.com/v2/usercollection/${endpoint}`);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  try {
+    const r = await fetch(url.toString(), {
+      headers: { 'Authorization': `Bearer ${STATE.token}` }
+    });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch { return null; }
+}
+
+async function loadOuraData() {
+  if (!STATE.token) return null;
+  const start = daysAgo(30);
+  const end = today();
+
+  const [daily, sleep, readiness] = await Promise.all([
+    fetchOura('daily_activity', { start_date: start, end_date: end }),
+    fetchOura('daily_sleep', { start_date: start, end_date: end }),
+    fetchOura('daily_readiness', { start_date: start, end_date: end })
+  ]);
+
+  return { daily, sleep, readiness };
+}
+
+function getLatestMetric(data, field) {
+  if (!data || !data.data || !data.data.length) return null;
+  const sorted = [...data.data].sort((a, b) => b.day.localeCompare(a.day));
+  return sorted[0][field];
+}
+
+function getLast7(data, field) {
+  if (!data || !data.data) return [];
+  return [...data.data]
+    .sort((a, b) => a.day.localeCompare(b.day))
+    .slice(-7)
+    .map(d => d[field] || 0);
+}
+
+function getMonthlyTrend(data, field) {
+  if (!data || !data.data) return [];
+  return [...data.data]
+    .sort((a, b) => a.day.localeCompare(b.day))
+    .map(d => ({ day: d.day, val: d[field] || 0 }));
+}
+
+// ─── RENDER FUNCTIONS ─────────────────────────────────────
+function renderToday(oura) {
+  const cycleDay = STATE.metrics.cycle_day;
+  const phase = getCyclePhase(cycleDay);
+  const gymDay = isGymDay();
+  const targets = getNutritionTargets(phase.key, gymDay);
+
+  let hrv = null, readiness = null, sleep = null, rhr = null;
+
+  if (oura && oura.readiness) {
+    const r = oura.readiness.data?.sort((a,b) => b.day.localeCompare(a.day))[0];
+    if (r) {
+      readiness = r.score;
+      hrv = r.contributors?.hrv_balance ? Math.round(r.contributors.hrv_balance) : null;
+    }
+  }
+  if (oura && oura.sleep) {
+    const s = oura.sleep.data?.sort((a,b) => b.day.localeCompare(a.day))[0];
+    if (s) {
+      sleep = s.score;
+      rhr = s.average_breath ? Math.round(s.lowest_heart_rate) : null;
+    }
+  }
+
+  // Try to get HRV from daily_activity if not in readiness
+  if (!hrv && oura && oura.daily) {
+    const d = oura.daily.data?.sort((a,b) => b.day.localeCompare(a.day))[0];
+    if (d) hrv = d.average_hrv ? Math.round(d.average_hrv) : null;
+  }
+
+  const recovery = getRecoveryStatus(hrv, readiness, sleep, rhr);
+  const training = getTrainingForDay(phase.key);
+
+  let flagsHTML = '';
+  if (recovery.flags.length > 0) {
+    recovery.flags.forEach(f => {
+      flagsHTML += `<div class="flag-card amber"><span class="flag-icon">⚠️</span><span class="flag-text">${f} — reduce training intensity today.</span></div>`;
+    });
+  } else {
+    flagsHTML = `<div class="flag-card green"><span class="flag-icon">✓</span><span class="flag-text">No red flags. All systems go for today.</span></div>`;
+  }
+
+  const noOura = !STATE.token ? `<div class="error-state">No Oura token set. Tap ⚙️ to add your Personal Access Token and get live recovery data.</div>` : '';
+
+  // Prominent cycle day banner — always visible, tap to update
+  const cycleBanner = `
+    <div onclick="openCycleUpdate()" style="
+      background: linear-gradient(135deg, ${phase.key==='ovulation'?'#F5E8D5, #F0DEC0':phase.key==='follicular'?'#EDE8F5, #DDD5F0':phase.key==='luteal'?'#F5E0E0, #EDD0D0':'#D8EDE5, #C8E0D5'});
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      border: 1px solid ${phase.key==='ovulation'?'#FAC775':phase.key==='follicular'?'#AFA9EC':phase.key==='luteal'?'#F5C4B3':'#9FE1CB'};
+    ">
+      <div>
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:4px;">Cycle</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:400;color:var(--ink);line-height:1;">${phase.emoji} ${phase.name}</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-top:3px;">Day ${cycleDay || '?'} · Tap to update</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:300;color:var(--ink);line-height:1;">${cycleDay || '?'}</div>
+        <div style="font-size:10px;color:var(--ink-muted);margin-top:2px;">of ~30 days</div>
+      </div>
+    </div>`;
+
+  document.getElementById('today-content').innerHTML = `
+    ${noOura}
+    ${cycleBanner}
+
+    <div class="recovery-hero ${recovery.level}">
+      <div class="recovery-status-label">Recovery Status</div>
+      <div class="recovery-verdict">${recovery.verdict}</div>
+      <div class="recovery-sub">${recovery.sub}</div>
+    </div>
+
+    <div class="metric-row">
+      <div class="metric-card">
+        <div class="metric-label">HRV</div>
+        <div class="metric-value">${hrv ?? '—'}<span class="metric-unit"> ms</span></div>
+        <div class="metric-trend ${hrv && hrv >= 40 ? 'trend-up' : hrv && hrv < 35 ? 'trend-down' : 'trend-flat'}">
+          ${hrv ? (hrv >= 40 ? '↑ Good' : hrv < 35 ? '↓ Low' : '→ Moderate') : 'No data'}
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Readiness</div>
+        <div class="metric-value">${readiness ?? '—'}</div>
+        <div class="metric-trend ${readiness && readiness >= 75 ? 'trend-up' : readiness && readiness < 60 ? 'trend-down' : 'trend-flat'}">
+          ${readiness ? (readiness >= 75 ? '↑ Optimal' : readiness < 60 ? '↓ Poor' : '→ Fair') : 'No data'}
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Sleep</div>
+        <div class="metric-value">${sleep ?? '—'}</div>
+        <div class="metric-trend ${sleep && sleep >= 80 ? 'trend-up' : sleep && sleep < 70 ? 'trend-down' : 'trend-flat'}">
+          ${sleep ? (sleep >= 80 ? '↑ Great' : sleep < 70 ? '↓ Poor' : '→ Fair') : 'No data'}
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Resting HR</div>
+        <div class="metric-value">${rhr ?? '—'}<span class="metric-unit">${rhr ? ' bpm' : ''}</span></div>
+        <div class="metric-trend trend-flat">${rhr ? 'Last night' : 'No data'}</div>
+      </div>
+    </div>
+
+    <p class="section-title">Flags</p>
+    ${flagsHTML}
+
+    <p class="section-title">Today's Plan</p>
+    <div class="plan-card">
+      <div class="plan-card-header">
+        <div class="plan-card-title">
+          <div class="plan-card-icon">🌙</div>
+          Cycle
+        </div>
+        <span class="phase-badge ${phase.badge}">${phase.emoji} ${phase.name} · Day ${cycleDay || '?'}</span>
+      </div>
+    </div>
+
+    <div class="plan-card">
+      <div class="plan-card-header">
+        <div class="plan-card-title">
+          <div class="plan-card-icon">🏋️</div>
+          Training
+        </div>
+        <span class="phase-badge" style="background:var(--cream-dark); color:var(--ink-soft);">${gymDay ? 'Gym day' : 'Rest day'}</span>
+      </div>
+      <div style="font-size:13px; color:var(--ink-soft); line-height:1.5;">${training}</div>
+    </div>
+
+    <div class="plan-card">
+      <div class="plan-card-header">
+        <div class="plan-card-title">
+          <div class="plan-card-icon">🥩</div>
+          Nutrition Targets
+        </div>
+      </div>
+      <div class="macro-strip">
+        <div class="macro-item">
+          <div class="macro-val">${targets.calories}</div>
+          <div class="macro-lbl">kcal</div>
+        </div>
+        <div class="macro-item">
+          <div class="macro-val">${targets.protein}g</div>
+          <div class="macro-lbl">protein</div>
+        </div>
+        <div class="macro-item">
+          <div class="macro-val">${targets.carbs}g</div>
+          <div class="macro-lbl">carbs</div>
+        </div>
+        <div class="macro-item">
+          <div class="macro-val">${targets.fat}g</div>
+          <div class="macro-lbl">fat</div>
+        </div>
+      </div>
+      <div class="protein-bar-wrap">
+        <div class="protein-bar-label">
+          <span>Protein goal</span>
+          <span>${targets.protein}g minimum</span>
+        </div>
+        <div class="protein-bar-bg">
+          <div class="protein-bar-fill" style="width:0%" id="protein-progress"></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-title">Meals</p>
+    <div class="plan-card">
+      <div class="plan-row"><span class="plan-time">06:30am</span><span class="plan-detail"><strong>Lemon + ginger + turmeric water</strong></span></div>
+      <div class="plan-row"><span class="plan-time">08:00am</span><span class="plan-detail"><strong>4 eggs + pork belly + spinach</strong> + cherry tomatoes · ~35g protein</span></div>
+      <div class="plan-row"><span class="plan-time">1:00pm</span><span class="plan-detail"><strong>Sirloin + salad</strong>${gymDay ? ' + 3 tbsp sweet potato' : ''} · ~37g protein</span></div>
+      <div class="plan-row"><span class="plan-time">3:30pm</span><span class="plan-detail"><strong>Bone broth</strong></span></div>
+      <div class="plan-row"><span class="plan-time">7:00pm</span><span class="plan-detail"><strong>Chicken thighs + roasted veg</strong>${gymDay ? '' : ' · no rice tonight'} · ~38g protein</span></div>
+    </div>
+  `;
+
+  // Animate protein bar
+  setTimeout(() => {
+    const bar = document.getElementById('protein-progress');
+    if (bar) bar.style.width = '0%'; // User updates manually
+  }, 100);
+}
+
+function renderWeek(oura) {
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today = new Date().getDay();
+
+  let readiness7 = [0,0,0,0,0,0,0];
+  let hrv7 = [0,0,0,0,0,0,0];
+  let sleep7 = [0,0,0,0,0,0,0];
+  let avgReadiness = '—', avgHrv = '—', avgSleep = '—';
+
+  if (oura && oura.readiness && oura.readiness.data) {
+    const sorted = [...oura.readiness.data].sort((a,b) => a.day.localeCompare(b.day)).slice(-7);
+    readiness7 = sorted.map(d => d.score || 0);
+    const vals = readiness7.filter(v => v > 0);
+    if (vals.length) avgReadiness = Math.round(vals.reduce((a,b) => a+b,0) / vals.length);
+  }
+  if (oura && oura.sleep && oura.sleep.data) {
+    const sorted = [...oura.sleep.data].sort((a,b) => a.day.localeCompare(b.day)).slice(-7);
+    sleep7 = sorted.map(d => d.score || 0);
+    const vals = sleep7.filter(v => v > 0);
+    if (vals.length) avgSleep = Math.round(vals.reduce((a,b) => a+b,0) / vals.length);
+  }
+
+  const gymDays = [1,3,5,6,0]; // Mon,Wed,Fri,Sat,Sun
+  const maxBar = Math.max(...readiness7, 1);
+
+  const barsHTML = days.map((d, i) => {
+    const dayIndex = (new Date().getDay() - 6 + i + 7) % 7;
+    const isToday = i === 6;
+    const isGym = gymDays.includes(dayIndex);
+    const h = readiness7[i] ? Math.round((readiness7[i] / maxBar) * 70) : 8;
+    const cls = isToday ? 'today' : isGym ? 'active' : 'rest';
+    return `<div class="bar-col">
+      <div class="bar-fill ${cls}" style="height:${h}px;"></div>
+      <div class="bar-day">${d}</div>
+    </div>`;
+  }).join('');
+
+  const noOura = !STATE.token ? `<div class="error-state">Connect Oura in Settings to see live week data.</div>` : '';
+
+  document.getElementById('week-content').innerHTML = `
+    ${noOura}
+    <p class="section-title">Readiness — last 7 days</p>
+    <div class="week-bar-chart">
+      <div class="week-bars">${barsHTML}</div>
+    </div>
+
+    <div class="week-stat-row">
+      <div class="week-stat">
+        <div class="week-stat-val">${avgReadiness}</div>
+        <div class="week-stat-lbl">Avg Readiness</div>
+      </div>
+      <div class="week-stat">
+        <div class="week-stat-val">${avgSleep}</div>
+        <div class="week-stat-lbl">Avg Sleep</div>
+      </div>
+      <div class="week-stat">
+        <div class="week-stat-val">4</div>
+        <div class="week-stat-lbl">Gym Sessions</div>
+      </div>
+    </div>
+
+    <p class="section-title">This week's training</p>
+    <div class="plan-card">
+      <div class="plan-row"><span class="plan-time">Monday</span><span class="plan-detail"><strong>Lower body gym</strong> · leg press, hip thrust, RDL</span></div>
+      <div class="plan-row"><span class="plan-time">Tuesday</span><span class="plan-detail">Abs A · home · 12 min</span></div>
+      <div class="plan-row"><span class="plan-time">Wednesday</span><span class="plan-detail"><strong>Boxing</strong> · cardio day</span></div>
+      <div class="plan-row"><span class="plan-time">Thursday</span><span class="plan-detail">Abs B · home · 12 min</span></div>
+      <div class="plan-row"><span class="plan-time">Friday</span><span class="plan-detail"><strong>Upper body gym</strong> · rows, pulldown, press</span></div>
+      <div class="plan-row"><span class="plan-time">Saturday</span><span class="plan-detail">Tennis AM · <strong>Push gym</strong> PM</span></div>
+      <div class="plan-row"><span class="plan-time">Sunday</span><span class="plan-detail"><strong>Pull gym</strong> · back, biceps · batch cook</span></div>
+    </div>
+
+    <p class="section-title">Nutrition this week</p>
+    <div class="plan-card">
+      <div class="plan-row"><span class="plan-time">Gym days</span><span class="plan-detail">~1,150–1,300 kcal · 125g protein · 55–65g carbs</span></div>
+      <div class="plan-row"><span class="plan-time">Rest days</span><span class="plan-detail">~1,000–1,050 kcal · 125g protein · 20–25g carbs</span></div>
+      <div class="plan-row"><span class="plan-time">Carbs</span><span class="plan-detail">Lunch only on gym days · sweet potato or rice · 3 tbsp</span></div>
+    </div>
+  `;
+}
+
+function renderMonth(oura) {
+  let readinessTrend = [], sleepTrend = [], hrvTrend = [];
+
+  if (oura && oura.readiness && oura.readiness.data) {
+    readinessTrend = getMonthlyTrend(oura.readiness, 'score');
+  }
+  if (oura && oura.sleep && oura.sleep.data) {
+    sleepTrend = getMonthlyTrend(oura.sleep, 'score');
+  }
+
+  function sparkline(data, color) {
+    if (!data.length) return '<div style="text-align:center;color:var(--ink-muted);font-size:12px;padding:20px 0;">No data yet</div>';
+    const vals = data.map(d => d.val).filter(v => v > 0);
+    if (!vals.length) return '';
+    const min = Math.min(...vals) - 5;
+    const max = Math.max(...vals) + 5;
+    const w = 280; const h = 70;
+    const points = data.map((d, i) => {
+      const x = (i / (data.length - 1)) * w;
+      const y = h - ((d.val - min) / (max - min)) * h;
+      return `${x},${y}`;
+    }).join(' ');
+    return `<svg viewBox="0 0 ${w} ${h}" class="trend-svg" preserveAspectRatio="none">
+      <polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="0,${h} ${points} ${w},${h}" fill="${color}" fill-opacity="0.08" stroke="none"/>
+    </svg>`;
+  }
+
+  const metrics = STATE.metrics;
+  const noOura = !STATE.token ? `<div class="error-state">Connect Oura in Settings to see monthly trends.</div>` : '';
+
+  document.getElementById('month-content').innerHTML = `
+    ${noOura}
+
+    <p class="section-title">Progress vs Goal</p>
+    <div class="plan-card">
+      <div style="margin-bottom:12px;">
+        <div class="protein-bar-label">
+          <span>Weight</span>
+          <span>${metrics.weight || '59.5'}kg → 58kg</span>
+        </div>
+        <div class="protein-bar-bg">
+          <div class="protein-bar-fill" style="width:${metrics.weight ? Math.min(100, Math.round(((63 - parseFloat(metrics.weight)) / (63 - 58)) * 100)) : 70}%; background:var(--gold);"></div>
+        </div>
+      </div>
+      <div>
+        <div class="protein-bar-label">
+          <span>Body fat</span>
+          <span>${metrics.bf || '~24'}% → 18%</span>
+        </div>
+        <div class="protein-bar-bg">
+          <div class="protein-bar-fill" style="width:${metrics.bf ? Math.min(100, Math.round(((29.5 - parseFloat(metrics.bf)) / (29.5 - 18)) * 100)) : 50}%; background:var(--green);"></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-title">Readiness trend — 30 days</p>
+    <div class="trend-chart">
+      <div class="trend-title">Daily readiness score</div>
+      <div class="trend-line-wrap">${sparkline(readinessTrend, '#2D6A4F')}</div>
+    </div>
+
+    <p class="section-title">Sleep trend — 30 days</p>
+    <div class="trend-chart">
+      <div class="trend-title">Daily sleep score</div>
+      <div class="trend-line-wrap">${sparkline(sleepTrend, '#C4A882')}</div>
+    </div>
+
+    <p class="section-title">Cycle this month</p>
+    <div class="plan-card">
+      <div style="font-size:13px; color:var(--ink-soft); margin-bottom:12px; line-height:1.5;">Currently on day <strong>${metrics.cycle_day || '?'}</strong> of your cycle.</div>
+      <div class="cycle-strip">
+        <div class="cycle-seg" style="background:#D8EDE5; flex:7;"></div>
+        <div class="cycle-seg" style="background:#EDE8F5; flex:7;"></div>
+        <div class="cycle-seg" style="background:#F5E8D5; flex:5;"></div>
+        <div class="cycle-seg" style="background:#F5E0E0; flex:9;"></div>
+      </div>
+      <div class="cycle-label-row">
+        <span class="cycle-lbl">Menstrual 1–7</span>
+        <span class="cycle-lbl">Follicular 8–14</span>
+        <span class="cycle-lbl">Ovulation 15–19</span>
+        <span class="cycle-lbl">Luteal 20–28</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderMetrics() {
+  const m = STATE.metrics;
+  const startWeight = 63;
+  const goalWeight = 58;
+  const startBf = 29.5;
+  const goalBf = 18;
+
+  document.getElementById('metrics-content').innerHTML = `
+    <p class="section-title">Body metrics</p>
+    <div class="body-metric-grid">
+      <div class="body-metric">
+        <div class="body-metric-icon">⚖️</div>
+        <div>
+          <div class="body-metric-val">${m.weight || '59.5'}<span style="font-size:14px;"> kg</span></div>
+          <div class="body-metric-lbl">Weight · goal 58kg</div>
+        </div>
+      </div>
+      <div class="body-metric">
+        <div class="body-metric-icon">📏</div>
+        <div>
+          <div class="body-metric-val">${m.waist || '66'}<span style="font-size:14px;"> cm</span></div>
+          <div class="body-metric-lbl">Waist</div>
+        </div>
+      </div>
+      <div class="body-metric">
+        <div class="body-metric-icon">🍑</div>
+        <div>
+          <div class="body-metric-val">${m.hips || '104'}<span style="font-size:14px;"> cm</span></div>
+          <div class="body-metric-lbl">Hips</div>
+        </div>
+      </div>
+      <div class="body-metric">
+        <div class="body-metric-icon">🦵</div>
+        <div>
+          <div class="body-metric-val">${m.thighs || '57'}<span style="font-size:14px;"> cm</span></div>
+          <div class="body-metric-lbl">Thighs</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-title">Goal progress</p>
+    <div class="plan-card">
+      <div style="margin-bottom:14px;">
+        <div class="protein-bar-label">
+          <span>Weight loss</span>
+          <span>${m.weight || '59.5'}kg of ${goalWeight}kg goal</span>
+        </div>
+        <div class="protein-bar-bg" style="margin:6px 0;">
+          <div class="protein-bar-fill" style="width:${Math.min(100,Math.round(((startWeight-(parseFloat(m.weight)||59.5))/(startWeight-goalWeight))*100))}%; background:var(--gold);"></div>
+        </div>
+        <div style="font-size:11px; color:var(--ink-muted);">Started 63kg · ${Math.min(100,Math.round(((startWeight-(parseFloat(m.weight)||59.5))/(startWeight-goalWeight))*100))}% complete</div>
+      </div>
+      <div>
+        <div class="protein-bar-label">
+          <span>Body fat reduction</span>
+          <span>${m.bf || '~24'}% of ${goalBf}% goal</span>
+        </div>
+        <div class="protein-bar-bg" style="margin:6px 0;">
+          <div class="protein-bar-fill" style="width:${Math.min(100,Math.round(((startBf-(parseFloat(m.bf)||24))/(startBf-goalBf))*100))}%; background:var(--green);"></div>
+        </div>
+        <div style="font-size:11px; color:var(--ink-muted);">Started 29.5% · ${Math.min(100,Math.round(((startBf-(parseFloat(m.bf)||24))/(startBf-goalBf))*100))}% complete</div>
+      </div>
+    </div>
+
+    <p class="section-title">Baselines</p>
+    <div class="plan-card">
+      <div class="plan-row"><span class="plan-time">Start</span><span class="plan-detail">63kg · 29.5% BF · BMI 23.6 · waist 66cm</span></div>
+      <div class="plan-row"><span class="plan-time">Week 4</span><span class="plan-detail">59.5kg · ~24% BF · waist 66cm · thighs 57cm</span></div>
+      <div class="plan-row"><span class="plan-time">Goal</span><span class="plan-detail">58kg · 18% BF · visible muscle definition</span></div>
+    </div>
+
+    <button class="btn-primary" onclick="openSettings()" style="margin-top:8px;">Update metrics</button>
+  `;
+}
+
+// ─── SETTINGS ─────────────────────────────────────────────
+function openSettings() {
+  document.getElementById('oura-token-input').value = STATE.token;
+  document.getElementById('input-weight').value = STATE.metrics.weight || '';
+  document.getElementById('input-bf').value = STATE.metrics.bf || '';
+  document.getElementById('input-waist').value = STATE.metrics.waist || '';
+  document.getElementById('input-hips').value = STATE.metrics.hips || '';
+  document.getElementById('input-thighs').value = STATE.metrics.thighs || '';
+  document.getElementById('input-cycle').value = STATE.metrics.cycle_day || '';
+  document.getElementById('settings-modal').classList.add('open');
+}
+
+function closeSettings() {
+  document.getElementById('settings-modal').classList.remove('open');
+}
+
+async function saveSettings() {
+  const token = document.getElementById('oura-token-input').value.trim();
+  if (token) {
+    STATE.token = token;
+    localStorage.setItem('oura_token', token);
+  }
+
+  STATE.metrics = {
+    weight: document.getElementById('input-weight').value || STATE.metrics.weight,
+    bf: document.getElementById('input-bf').value || STATE.metrics.bf,
+    waist: document.getElementById('input-waist').value || STATE.metrics.waist,
+    hips: document.getElementById('input-hips').value || STATE.metrics.hips,
+    thighs: document.getElementById('input-thighs').value || STATE.metrics.thighs,
+    cycle_day: document.getElementById('input-cycle').value || STATE.metrics.cycle_day,
+    updated: new Date().toISOString()
+  };
+  localStorage.setItem('body_metrics', JSON.stringify(STATE.metrics));
+
+  closeSettings();
+  await initApp();
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────
+function showTab(id, btn, navId) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (navId) document.querySelector(`[onclick*="${navId}"]`)?.classList.add('active');
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+async function initApp() {
+  // Set header date
+  document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-IE', {
+    weekday: 'long', day: 'numeric', month: 'long'
+  });
+
+  // Load Oura data
+  let oura = null;
+  if (STATE.token) {
+    oura = await loadOuraData();
+    STATE.ouraData = oura;
+  }
+
+  // Render all tabs
+  renderToday(oura);
+  renderWeek(oura);
+  renderMonth(oura);
+  renderMetrics();
+  renderFood();
+}
+
+// ─── CLOSE MODAL ON BACKDROP ──────────────────────────────
+document.getElementById('settings-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeSettings();
+});
+
+// ─── CYCLE UPDATE ─────────────────────────────────────────
+function openCycleUpdate() {
+  const current = STATE.metrics.cycle_day || '';
+  const day = prompt(`What cycle day are you on today? (1–35)\nCurrently: Day ${current || 'not set'}`, current);
+  if (day && !isNaN(day) && day >= 1 && day <= 35) {
+    STATE.metrics.cycle_day = parseInt(day);
+    localStorage.setItem('body_metrics', JSON.stringify(STATE.metrics));
+    initApp();
+  }
+}
+
+// ─── FOOD TRACKING ────────────────────────────────────────
+function getTodayFoodKey() {
+  return 'food_' + new Date().toISOString().split('T')[0];
+}
+
+function getFoodLog() {
+  try { return JSON.parse(localStorage.getItem(getTodayFoodKey()) || '[]'); } catch { return []; }
+}
+
+function saveFoodLog(log) {
+  localStorage.setItem(getTodayFoodKey(), JSON.stringify(log));
+}
+
+function addMeal(type) {
+  const desc = prompt(`What did you have for ${type}?\nDescribe what you ate:`);
+  if (!desc || !desc.trim()) return;
+
+  // Open Claude with the meal for analysis
+  const claudePrompt = encodeURIComponent(`Analyse this meal for my health tracking:\n\n"${desc}"\n\nGive me:\n- Estimated protein (g)\n- Estimated carbs (g)\n- Estimated fat (g)\n- Estimated calories (kcal)\n\nThen confirm if this fits my current phase targets (${getCyclePhase(STATE.metrics.cycle_day).name} phase, ${isGymDay() ? 'gym' : 'rest'} day). Keep it brief.`);
+
+  // Save the meal entry first with pending macros
+  const log = getFoodLog();
+  const entry = {
+    id: Date.now(),
+    type,
+    desc,
+    protein: null,
+    carbs: null,
+    fat: null,
+    calories: null,
+    time: new Date().toLocaleTimeString('en-IE', { hour: '2-digit', minute: '2-digit' }),
+    pending: true
+  };
+  log.push(entry);
+  saveFoodLog(log);
+  renderFood();
+
+  // Show options to get macros
+  setTimeout(() => {
+    const action = confirm(`Meal logged! ✓\n\n"${desc}"\n\nTap OK to open Claude and get the macro analysis.\nTap Cancel to enter macros manually.`);
+    if (action) {
+      window.open(`https://claude.ai/new?q=${claudePrompt}`, '_blank');
+      // After Claude analysis, user can tap to enter macros
+      setTimeout(() => {
+        updateMealMacros(entry.id, desc);
+      }, 2000);
+    } else {
+      updateMealMacros(entry.id, desc);
+    }
+  }, 100);
+}
+
+function updateMealMacros(id, desc) {
+  const p = prompt(`Enter protein (g) for:\n"${desc}"`);
+  if (!p) return;
+  const c = prompt(`Enter carbs (g):`);
+  const f = prompt(`Enter fat (g):`);
+  const kcal = prompt(`Enter calories (kcal):`);
+
+  const log = getFoodLog();
+  const entry = log.find(e => e.id === id);
+  if (entry) {
+    entry.protein = parseFloat(p) || 0;
+    entry.carbs = parseFloat(c) || 0;
+    entry.fat = parseFloat(f) || 0;
+    entry.calories = parseFloat(kcal) || 0;
+    entry.pending = false;
+    saveFoodLog(log);
+    renderFood();
+  }
+}
+
+function deleteMeal(id) {
+  const log = getFoodLog().filter(e => e.id !== id);
+  saveFoodLog(log);
+  renderFood();
+}
+
+function renderFood() {
+  const log = getFoodLog();
+  const phase = getCyclePhase(STATE.metrics.cycle_day);
+  const gymDay = isGymDay();
+  const targets = getNutritionTargets(phase.key, gymDay);
+
+  const totals = log.reduce((acc, e) => ({
+    protein: acc.protein + (e.protein || 0),
+    carbs: acc.carbs + (e.carbs || 0),
+    fat: acc.fat + (e.fat || 0),
+    calories: acc.calories + (e.calories || 0)
+  }), { protein: 0, carbs: 0, fat: 0, calories: 0 });
+
+  const proteinPct = Math.min(100, Math.round((totals.protein / targets.protein) * 100));
+  const calPct = Math.min(100, Math.round((totals.calories / targets.calories) * 100));
+  const proteinColor = proteinPct >= 100 ? 'var(--green)' : proteinPct >= 70 ? 'var(--amber)' : 'var(--red)';
+
+  const mealTypes = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Bone broth'];
+
+  const mealsHTML = log.length === 0
+    ? `<div style="text-align:center;padding:24px;color:var(--ink-muted);font-size:13px;">No meals logged yet today.<br>Tap a meal button below to start.</div>`
+    : log.map(e => `
+        <div class="plan-card" style="margin-bottom:8px;position:relative;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+            <div style="flex:1;">
+              <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:3px;">${e.type} · ${e.time}</div>
+              <div style="font-size:13px;color:var(--ink);font-weight:500;margin-bottom:6px;">${e.desc}</div>
+              ${e.pending
+                ? `<div style="font-size:11px;color:var(--amber);font-style:italic;">Tap to add macros ↓</div>
+                   <button onclick="updateMealMacros(${e.id},'${e.desc.replace(/'/g,"\\'")})" style="margin-top:6px;font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--amber);background:var(--amber-light);color:var(--amber);cursor:pointer;font-family:'DM Sans',sans-serif;">Add macros</button>`
+                : `<div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span style="font-size:11px;padding:2px 8px;border-radius:20px;background:var(--purple-light);color:var(--purple);font-weight:600;">${e.protein}g protein</span>
+                    <span style="font-size:11px;padding:2px 8px;border-radius:20px;background:var(--cream-dark);color:var(--ink-muted);">${e.carbs}g carbs</span>
+                    <span style="font-size:11px;padding:2px 8px;border-radius:20px;background:var(--cream-dark);color:var(--ink-muted);">${e.calories} kcal</span>
+                  </div>`
+              }
+            </div>
+            <button onclick="deleteMeal(${e.id})" style="flex-shrink:0;width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:white;color:var(--ink-muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;">×</button>
+          </div>
+        </div>`
+      ).join('');
+
+  document.getElementById('food-content').innerHTML = `
+    <!-- DAILY TOTALS -->
+    <div class="plan-card" style="margin-bottom:16px;">
+      <div style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:12px;">Today's totals</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px;">
+        <div style="text-align:center;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:24px;color:${proteinColor};font-weight:400;">${Math.round(totals.protein)}</div>
+          <div style="font-size:10px;color:var(--ink-muted);">protein g</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--ink);font-weight:400;">${Math.round(totals.carbs)}</div>
+          <div style="font-size:10px;color:var(--ink-muted);">carbs g</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--ink);font-weight:400;">${Math.round(totals.fat)}</div>
+          <div style="font-size:10px;color:var(--ink-muted);">fat g</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--ink);font-weight:400;">${Math.round(totals.calories)}</div>
+          <div style="font-size:10px;color:var(--ink-muted);">kcal</div>
+        </div>
+      </div>
+
+      <!-- Protein progress -->
+      <div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-muted);margin-bottom:4px;">
+          <span>Protein goal</span>
+          <span>${Math.round(totals.protein)}g / ${targets.protein}g · ${proteinPct}%</span>
+        </div>
+        <div style="background:var(--cream-dark);border-radius:4px;height:7px;">
+          <div style="width:${proteinPct}%;height:7px;border-radius:4px;background:${proteinColor};transition:width 0.4s;"></div>
+        </div>
+      </div>
+
+      <!-- Calorie progress -->
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-muted);margin-bottom:4px;">
+          <span>Calories</span>
+          <span>${Math.round(totals.calories)} / ${targets.calories} kcal · ${calPct}%</span>
+        </div>
+        <div style="background:var(--cream-dark);border-radius:4px;height:7px;">
+          <div style="width:${calPct}%;height:7px;border-radius:4px;background:var(--gold);transition:width 0.4s;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEAL LOG -->
+    <div style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:10px;">Meals logged</div>
+    ${mealsHTML}
+
+    <!-- ADD MEAL BUTTONS -->
+    <div style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin:16px 0 10px;">Log a meal</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+      ${mealTypes.map(t => `
+        <button onclick="addMeal('${t}')" style="
+          padding:12px;
+          border-radius:10px;
+          border:1px solid var(--border);
+          background:white;
+          font-family:'DM Sans',sans-serif;
+          font-size:13px;
+          font-weight:500;
+          color:var(--ink);
+          cursor:pointer;
+          text-align:left;
+          display:flex;
+          align-items:center;
+          gap:8px;
+        ">
+          <span>${t==='Breakfast'?'🍳':t==='Lunch'?'🥩':t==='Dinner'?'🍽️':t==='Snack'?'🫙':'🍵'}</span>
+          ${t}
+        </button>`).join('')}
+    </div>
+
+    <!-- ANALYSE WITH CLAUDE -->
+    <div style="background:var(--cream-dark);border-radius:var(--radius);padding:14px 16px;margin-bottom:8px;">
+      <div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:4px;">📸 Photo analysis</div>
+      <div style="font-size:12px;color:var(--ink-soft);line-height:1.5;margin-bottom:10px;">Take a photo of your meal and get an instant macro breakdown from Claude.</div>
+      <button onclick="openPhotoAnalysis()" style="width:100%;padding:11px;border-radius:8px;border:none;background:var(--ink);color:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;">Open Claude for photo analysis</button>
+    </div>
+  `;
+}
+
+function openPhotoAnalysis() {
+  const phase = getCyclePhase(STATE.metrics.cycle_day);
+  const gymDay = isGymDay();
+  const prompt = encodeURIComponent(`I'm going to share a photo of my meal. Please analyse it and give me:\n- Estimated protein (g)\n- Estimated carbs (g)\n- Estimated fat (g)\n- Estimated calories (kcal)\n- Whether it fits my ${phase.name} phase targets (${gymDay ? 'gym day' : 'rest day'}): ${getNutritionTargets(phase.key, gymDay).protein}g protein, ${getNutritionTargets(phase.key, gymDay).carbs}g carbs, ${getNutritionTargets(phase.key, gymDay).calories} kcal\n\nI'm gluten-free and lactose-free. Flag any potential intolerances.`);
+  window.open(`https://claude.ai/new?q=${prompt}`, '_blank');
+}
+
+// ─── HEVY CSV PARSER ──────────────────────────────────────
+function parseHevyCSV(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const text = e.target.result;
+    const lines = text.split('\n').filter(l => l.trim());
+    if (lines.length < 2) return;
+
+    // Parse CSV rows
+    const rows = lines.slice(1).map(line => {
+      const cols = [];
+      let cur = '';
+      let inQuote = false;
+      for (let c of line) {
+        if (c === '"') inQuote = !inQuote;
+        else if (c === ',' && !inQuote) { cols.push(cur.trim()); cur = ''; }
+        else cur += c;
+      }
+      cols.push(cur.trim());
+      return cols;
+    });
+
+    // Group by session (title + date)
+    const sessions = {};
+    rows.forEach(row => {
+      if (row.length < 6) return;
+      const title = row[0]?.replace(/"/g,'') || 'Unknown';
+      const startRaw = row[1]?.replace(/"/g,'') || '';
+      if (!startRaw) return;
+
+      // Parse date
+      let dateObj;
+      try {
+        const parts = startRaw.split(',')[0].trim(); // "21 Jul 2026"
+        dateObj = new Date(parts);
+      } catch { return; }
+
+      if (isNaN(dateObj)) return;
+
+      const dateKey = dateObj.toISOString().split('T')[0];
+      const sessionKey = `${title}__${dateKey}`;
+
+      if (!sessions[sessionKey]) {
+        sessions[sessionKey] = {
+          title,
+          date: dateObj,
+          dateKey,
+          exercises: new Set(),
+          sets: 0,
+          totalVolume: 0
+        };
+      }
+
+      const exercise = row[4]?.replace(/"/g,'') || '';
+      const weight = parseFloat(row[9]) || 0;
+      const reps = parseInt(row[10]) || 0;
+
+      if (exercise) sessions[sessionKey].exercises.add(exercise);
+      sessions[sessionKey].sets++;
+      sessions[sessionKey].totalVolume += weight * reps;
+    });
+
+    // Sort by date descending
+    const sorted = Object.values(sessions)
+      .sort((a, b) => b.date - a.date);
+
+    // Get last 4 weeks
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - 28);
+    const recent = sorted.filter(s => s.date >= cutoff);
+
+    // Save to localStorage
+    localStorage.setItem('hevy_sessions', JSON.stringify(
+      recent.map(s => ({
+        title: s.title,
+        dateKey: s.dateKey,
+        dateDisplay: s.date.toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'short' }),
+        exercises: [...s.exercises],
+        sets: s.sets,
+        totalVolume: Math.round(s.totalVolume)
+      }))
+    ));
+
+    renderHevy();
+  };
+  reader.readAsText(file);
+}
+
+function renderHevy() {
+  const raw = localStorage.getItem('hevy_sessions');
+  const sessions = raw ? JSON.parse(raw) : [];
+
+  if (!sessions.length) {
+    document.getElementById('hevy-content').innerHTML = `
+      <div style="text-align:center; padding:32px 20px;">
+        <div style="font-size:40px; margin-bottom:12px;">🏋️</div>
+        <div style="font-family:'Cormorant Garamond',serif; font-size:24px; color:var(--ink); margin-bottom:8px;">No sessions yet</div>
+        <div style="font-size:13px; color:var(--ink-muted); line-height:1.6; margin-bottom:24px;">Upload your Hevy CSV to see your training history.</div>
+        <label style="display:inline-block; padding:14px 28px; background:var(--ink); color:var(--cream); border-radius:10px; font-size:14px; font-weight:500; cursor:pointer;">
+          Choose CSV file
+          <input type="file" accept=".csv" id="hevy-file-input" style="display:none;" onchange="parseHevyCSV(this)">
+        </label>
+      </div>`;
+    return;
+  }
+
+  // Split into this week and older
+  const weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 7);
+  const thisWeek = sessions.filter(s => new Date(s.dateKey) >= weekAgo);
+  const older = sessions.filter(s => new Date(s.dateKey) < weekAgo);
+
+  // Session type color mapping
+  function sessionColor(title) {
+    const t = title.toLowerCase();
+    if (t.includes('leg') || t.includes('lower') || t.includes('glute')) return { bg: 'var(--amber-light)', color: 'var(--amber)', icon: '🦵' };
+    if (t.includes('back') || t.includes('pull')) return { bg: 'var(--green-light)', color: 'var(--green)', icon: '🔙' };
+    if (t.includes('upper') || t.includes('push') || t.includes('chest')) return { bg: '#EDE8F5', color: '#5B3D8A', icon: '💪' };
+    if (t.includes('full')) return { bg: 'var(--gold-light)', color: '#8B6914', icon: '⚡' };
+    return { bg: 'var(--cream-dark)', color: 'var(--ink-muted)', icon: '🏋️' };
+  }
+
+  function sessionCard(s) {
+    const c = sessionColor(s.title);
+    const exList = s.exercises.slice(0, 4).join(' · ') + (s.exercises.length > 4 ? ` +${s.exercises.length - 4} more` : '');
+    return `
+      <div class="plan-card" style="margin-bottom:10px;">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:8px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:36px;height:36px;border-radius:10px;background:${c.bg};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">${c.icon}</div>
+            <div>
+              <div style="font-size:14px;font-weight:500;color:var(--ink);">${s.title}</div>
+              <div style="font-size:12px;color:var(--ink-muted);">${s.dateDisplay}</div>
+            </div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--ink);">${s.totalVolume > 0 ? (s.totalVolume >= 1000 ? (s.totalVolume/1000).toFixed(1)+'k' : s.totalVolume) : '—'}</div>
+            <div style="font-size:10px;color:var(--ink-muted);">${s.totalVolume > 0 ? 'kg volume' : ''}</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--ink-muted);line-height:1.5;">${exList}</div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <span style="font-size:11px;padding:2px 8px;border-radius:20px;background:${c.bg};color:${c.color};font-weight:500;">${s.sets} sets</span>
+          <span style="font-size:11px;padding:2px 8px;border-radius:20px;background:var(--cream-dark);color:var(--ink-muted);">${s.exercises.length} exercises</span>
+        </div>
+      </div>`;
+  }
+
+  const weekHTML = thisWeek.length
+    ? thisWeek.map(sessionCard).join('')
+    : `<div style="font-size:13px;color:var(--ink-muted);padding:12px 0;">No sessions logged this week yet.</div>`;
+
+  const olderHTML = older.length
+    ? older.map(sessionCard).join('')
+    : '';
+
+  document.getElementById('hevy-content').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div>
+        <div style="font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:2px;">Training Log</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--ink);">${sessions.length} sessions · last 4 weeks</div>
+      </div>
+      <label style="padding:8px 14px;border-radius:8px;border:1px solid var(--border);font-size:12px;font-weight:500;color:var(--ink);cursor:pointer;background:white;">
+        Update CSV
+        <input type="file" accept=".csv" style="display:none;" onchange="parseHevyCSV(this)">
+      </label>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px;">
+      <div class="week-stat">
+        <div class="week-stat-val">${thisWeek.length}</div>
+        <div class="week-stat-lbl">This week</div>
+      </div>
+      <div class="week-stat">
+        <div class="week-stat-val">${sessions.length}</div>
+        <div class="week-stat-lbl">Last 4 weeks</div>
+      </div>
+      <div class="week-stat">
+        <div class="week-stat-val">${sessions.reduce((a,s) => a + s.totalVolume, 0) >= 1000 ? Math.round(sessions.reduce((a,s) => a + s.totalVolume, 0)/1000) + 'k' : sessions.reduce((a,s) => a + s.totalVolume, 0)}</div>
+        <div class="week-stat-lbl">Total kg</div>
+      </div>
+    </div>
+
+    <div style="font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:10px;">This week</div>
+    ${weekHTML}
+
+    ${older.length ? `<div style="font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin:20px 0 10px;">Earlier</div>${olderHTML}` : ''}
+  `;
+}
+
+// ─── START ────────────────────────────────────────────────
+initApp();
+// Load hevy if cached
+if (localStorage.getItem('hevy_sessions')) renderHevy();
+</script>
+</body>
+</html>
